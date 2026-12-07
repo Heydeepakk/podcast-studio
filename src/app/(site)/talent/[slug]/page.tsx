@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CalendarCheck, Globe, Languages, MapPin, Users } from "lucide-react";
+import { ArrowLeft, CalendarCheck, Eye, Globe, Images, Languages, MapPin, PlaySquare, Users } from "lucide-react";
 import { getTalentBySlug, slugParams } from "@/lib/data";
 import { compactNumber, toList } from "@/lib/list";
 import { formatINR } from "@/lib/utils";
@@ -43,6 +43,14 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
     t.x && { href: t.x, label: "X", Icon: XIcon },
     t.website && { href: t.website, label: "Website", Icon: Globe },
   ].filter(Boolean) as { href: string; label: string; Icon: typeof Globe }[];
+
+  const liveStats = [
+    t.youtubeSubscribers != null && { label: "YouTube subscribers", value: t.youtubeSubscribers, Icon: YoutubeIcon },
+    t.instagramFollowers != null && { label: "Instagram followers", value: t.instagramFollowers, Icon: InstagramIcon },
+    t.youtubeVideos != null && { label: "YouTube videos", value: t.youtubeVideos, Icon: PlaySquare },
+    t.youtubeViews != null && { label: "Total views", value: Number(t.youtubeViews), Icon: Eye },
+    t.instagramPosts != null && { label: "Instagram posts", value: t.instagramPosts, Icon: Images },
+  ].filter(Boolean) as { label: string; value: number; Icon: typeof Globe }[];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -109,6 +117,27 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
                   ) : null}
                 </dl>
               </StaggerItem>
+
+              {liveStats.length > 0 && (
+                <StaggerItem>
+                  <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                    {liveStats.map(({ label, value, Icon }) => (
+                      <div key={label} className="rounded-2xl border border-border p-4">
+                        <dt className="flex items-center gap-1.5 text-xs text-fg-muted">
+                          <Icon className="h-3.5 w-3.5" width={14} height={14} aria-hidden /> {label}
+                        </dt>
+                        <dd className="mt-1 font-display text-2xl font-semibold">{compactNumber(value)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {t.statsSyncedAt && (
+                    <p className="mt-2 text-xs text-fg-muted">
+                      Live from YouTube / Instagram · updated{" "}
+                      {t.statsSyncedAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}
+                    </p>
+                  )}
+                </StaggerItem>
+              )}
 
               <StaggerItem className="mt-10 flex flex-wrap items-center gap-3">
                 <ButtonLink href={`/talent/${t.slug}/book`} size="lg">

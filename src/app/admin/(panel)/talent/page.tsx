@@ -3,6 +3,8 @@ import { requireAdmin } from "@/lib/auth";
 import { compactNumber } from "@/lib/list";
 import { ItemList } from "@/components/admin/item-list";
 import { PageHeader } from "../page-header";
+import { SyncStatsButton } from "@/components/admin/sync-stats-button";
+import { statsConfigured } from "@/lib/social-stats";
 
 export const metadata = { title: "Talent" };
 
@@ -12,6 +14,12 @@ export default async function AdminTalentPage() {
   return (
     <>
       <PageHeader title="Talent" description="Celebrities and creators shown in the talent roster. Only consenting, published profiles appear on the site." />
+      <div className="mb-6 flex flex-wrap items-start gap-4">
+        <SyncStatsButton />
+        {!statsConfigured.youtube() && (
+          <p className="text-sm text-fg-muted">Add YOUTUBE_API_KEY to .env for live YouTube numbers{statsConfigured.instagram() ? "" : " (and INSTAGRAM_ACCESS_TOKEN + INSTAGRAM_BUSINESS_ID for Instagram)"}.</p>
+        )}
+      </div>
       <ItemList
         model="talent"
         noun="profile"
@@ -26,7 +34,7 @@ export default async function AdminTalentPage() {
           published: t.published,
           featured: t.featured,
           publicHref: `/talent/${t.slug}`,
-          warning: t.consent ? undefined : "No consent recorded: can't be published",
+          warning: t.consent ? (t.statsError ?? undefined) : "No consent recorded: can't be published",
         }))}
       />
     </>

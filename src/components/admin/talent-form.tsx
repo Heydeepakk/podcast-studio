@@ -7,6 +7,7 @@ import { ImageField } from "./image-field";
 import type { Talent } from "@/generated/prisma/client";
 
 const num = (n: number | null | undefined) => (n ? String(n) : "");
+const fmt = (n: number | bigint) => new Intl.NumberFormat("en-IN").format(n);
 
 export function TalentForm({ talent, footer }: { talent?: Talent; footer?: React.ReactNode }) {
   const t = talent;
@@ -43,7 +44,7 @@ export function TalentForm({ talent, footer }: { talent?: Talent; footer?: React
         <ColorField name="accent" label="Accent colour" defaultValue={t?.accent} />
       </Section>
 
-      <Section title="Social channels" description="Links and audience size per platform. These power the roster list and its filters.">
+      <Section title="Social channels" description="Paste the profile links, then use “Sync live stats” to fill YouTube and Instagram numbers automatically. Facebook / X numbers are entered by hand.">
         <TextField name="instagram" label="Instagram URL" defaultValue={t?.instagram ?? ""} type="url" />
         <TextField name="instagramFollowers" label="Instagram followers" defaultValue={num(t?.instagramFollowers)} inputMode="numeric" />
         <TextField name="youtube" label="YouTube URL" defaultValue={t?.youtube ?? ""} type="url" />
@@ -53,6 +54,25 @@ export function TalentForm({ talent, footer }: { talent?: Talent; footer?: React
         <TextField name="x" label="X / Twitter URL" defaultValue={t?.x ?? ""} type="url" />
         <TextField name="xFollowers" label="X followers" defaultValue={num(t?.xFollowers)} inputMode="numeric" />
         <TextField name="website" label="Website" defaultValue={t?.website ?? ""} type="url" />
+        {t && (t.statsSyncedAt || t.statsError) && (
+          <div className="rounded-xl border border-border p-4 text-sm sm:col-span-2">
+            <p className="font-medium">Live stats</p>
+            {t.statsSyncedAt && (
+              <p className="mt-1 text-fg-muted">
+                {[
+                  t.youtubeVideos != null && `${fmt(t.youtubeVideos)} YouTube videos`,
+                  t.youtubeViews != null && `${fmt(t.youtubeViews)} total views`,
+                  t.instagramPosts != null && `${fmt(t.instagramPosts)} Instagram posts`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                {" — synced "}
+                {t.statsSyncedAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}
+              </p>
+            )}
+            {t.statsError && <p className="mt-1 text-red-500">{t.statsError}</p>}
+          </div>
+        )}
       </Section>
 
       <Section title="Performance" description="What brands look at before booking.">

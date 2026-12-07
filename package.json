@@ -10,6 +10,7 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
+    "db:seed:creators": "tsx prisma/seed-creators.ts",
     "db:studio": "prisma studio"
   },
   "dependencies": {

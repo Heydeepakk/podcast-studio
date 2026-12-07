@@ -36,6 +36,13 @@ model Talent {
   youtubeSubscribers Int?
   facebookFollowers  Int?
   xFollowers         Int?
+  /// Filled by "Sync live stats" (YouTube Data API / Instagram Graph API).
+  youtubeVideos      Int?
+  youtubeViews       BigInt?
+  instagramPosts     Int?
+  statsSyncedAt      DateTime?
+  /// Last sync problem per platform, e.g. "YouTube: channel not found". Null = all good.
+  statsError         String?
   /// Average engagement rate in percent, e.g. 4.2
   engagementRate Float?
   /// Average views per post / video

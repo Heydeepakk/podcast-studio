@@ -9,6 +9,7 @@ import { SETTINGS_TAG, getNotifyEmails, getSettings } from "@/lib/settings";
 import { explainMailError, mailConfigured, parseEmails, sendBookingClientEmail, sendTestEmail } from "@/lib/mail";
 import { slugify } from "@/lib/list";
 import { readingMinutes } from "@/lib/blog";
+import { syncAllTalentStats, syncTalentStats } from "@/lib/social-stats";
 import {
   bookingStatuses,
   enquiryStatuses,
@@ -267,4 +268,21 @@ export async function sendTestEmailAction(recipients: string): Promise<{ ok: boo
     console.error("Test email failed:", err);
     return { ok: false, message: explainMailError(err) };
   }
+}
+
+/** Pull live YouTube / Instagram numbers for one profile. */
+export async function syncTalentStatsAction(id: string) {
+  await requireAdmin();
+  const res = await syncTalentStats(id);
+  updateTag(TAGS.talent);
+  return res;
+}
+
+/** Pull live numbers for every profile with a YouTube / Instagram link. */
+export async function syncAllTalentStatsAction() {
+  await requireAdmin();
+  const results = await syncAllTalentStats();
+  updateTag(TAGS.talent);
+  const ok = results.filter((r) => r.ok).length;
+  return { ok: ok === results.length, message: `Synced ${ok} of ${results.length} profiles.`, results };
 }
