@@ -19,6 +19,7 @@ import { BuildShowcase } from "@/components/dev/build-showcase";
 import { DevProcess } from "@/components/dev/dev-process";
 import { CodeZoom } from "@/components/dev/code-zoom";
 import { MeetDev } from "@/components/dev/meet-dev";
+import { Lottie } from "@/components/motion/lottie";
 
 export const metadata: Metadata = {
   title: "Software Development: Websites, Web Apps, Mobile Apps & AI",
@@ -194,10 +195,16 @@ export default async function DevelopmentPage() {
       {/* Why us */}
       <section aria-labelledby="dev-why-title" className="py-20 sm:py-28">
         <Container>
-          <Reveal>
-            <SectionHeading eyebrow="Why clients pick us" title={<span id="dev-why-title">The boring stuff, done right.</span>} />
-          </Reveal>
-          <ul className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          <div className="grid items-center gap-6 md:grid-cols-[1.2fr_1fr]">
+            <Reveal>
+              <SectionHeading eyebrow="Why clients pick us" title={<span id="dev-why-title">The boring stuff, done right.</span>} />
+            </Reveal>
+            <Reveal delay={0.1} className="relative mx-auto w-full max-w-[20rem] md:max-w-[22rem]">
+              <div aria-hidden className="absolute inset-[10%] -z-10 rounded-full bg-[radial-gradient(closest-side,var(--accent-soft),transparent)]" />
+              <Lottie src="/lottie/developer-design.json" loop className="aspect-square w-full" label="Developer designing an app interface" />
+            </Reveal>
+          </div>
+          <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {WHY.map(({ Icon, title, body }, i) => (
               <Reveal as="li" key={title} delay={(i % 3) * 0.08}>
                 <div className="group h-full rounded-[var(--radius-card)] border border-border bg-bg-elevated p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-accent/50 sm:p-6">
