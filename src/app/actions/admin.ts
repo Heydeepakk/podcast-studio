@@ -183,6 +183,10 @@ export async function deleteItem(model: Model, id: string) {
 export async function toggleFlag(model: Model, id: string, flag: "published" | "featured", value: boolean): Promise<{ ok: boolean; message?: string }> {
   await requireAdmin();
   if (model === "talent") {
+    if (flag === "published" && value) {
+      const t = await db.talent.findUnique({ where: { id }, select: { consent: true } });
+      if (!t?.consent) return { ok: false, message: "Tick consent inside the profile before publishing." };
+    }
     await db.talent.update({ where: { id }, data: { [flag]: value } });
   } else if (model === "service") {
     await db.service.update({ where: { id }, data: { [flag]: value } });
