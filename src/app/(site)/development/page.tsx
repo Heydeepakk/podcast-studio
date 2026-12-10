@@ -19,6 +19,7 @@ import { BuildShowcase } from "@/components/dev/build-showcase";
 import { DevProcess } from "@/components/dev/dev-process";
 import { CodeZoom } from "@/components/dev/code-zoom";
 import { MeetDev } from "@/components/dev/meet-dev";
+import { DevGuide } from "@/components/dev/dev-guide";
 import { Lottie } from "@/components/motion/lottie";
 
 export const metadata: Metadata = {
@@ -252,6 +253,8 @@ export default async function DevelopmentPage() {
           </Reveal>
         </Container>
       </section>
+
+      <DevGuide />
     </>
   );
 }

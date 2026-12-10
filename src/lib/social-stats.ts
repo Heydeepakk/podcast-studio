@@ -22,7 +22,7 @@ export const statsConfigured = {
 };
 
 /** youtube.com/@handle, /channel/UC…, /user/name, /c/name → API lookup params. */
-function youtubeLookup(url: string): Record<string, string> | null {
+export function youtubeLookup(url: string): Record<string, string> | null {
   let u: URL;
   try {
     u = new URL(url);
@@ -58,7 +58,7 @@ async function fetchYouTube(url: string): Promise<YouTubeStats> {
 }
 
 /** instagram.com/handle/ → "handle" */
-function instagramHandle(url: string) {
+export function instagramHandle(url: string) {
   try {
     const u = new URL(url);
     if (!/(^|\.)instagram\.com$/i.test(u.hostname)) return null;

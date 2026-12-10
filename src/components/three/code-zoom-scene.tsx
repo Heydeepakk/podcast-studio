@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "rea
 import * as THREE from "three";
 import "./three-console";
 import { isLiteDevice } from "./scene-controls";
+import { canUseWebGL } from "./webgl";
 import { useSceneTheme } from "./scene-theme";
 import { SNIPPETS, glyphTexture, launchTexture, panelTexture } from "./code-textures";
 
@@ -233,18 +234,6 @@ function ThemeAtmosphere({ bg }: { bg: string }) {
     scene.fog = new THREE.Fog(bg, 8, 38);
   }, [get, bg]);
   return null;
-}
-
-/** Some devices/browsers (old GPUs, blocked drivers) can't create a WebGL context. */
-function canUseWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return !!gl;
-  } catch {
-    return false;
-  }
 }
 
 /** No-WebGL fallback: a few code panels drifting toward you, pure CSS. */

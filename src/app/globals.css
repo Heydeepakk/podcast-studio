@@ -141,6 +141,14 @@ html.js [data-hero-intro] { visibility: hidden; }
 @keyframes drift-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @keyframes drift-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 
+/* Spinning light border (conic gradient driven by an animatable angle). */
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes border-spin { to { --border-angle: 360deg; } }
+
 /* Fallback orb for particle heroes when WebGL is unavailable. */
 @keyframes orb-breathe {
   0%, 100% { transform: scale(0.94); opacity: 0.6; }

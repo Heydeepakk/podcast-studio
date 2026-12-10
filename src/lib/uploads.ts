@@ -72,3 +72,25 @@ export async function saveStream(body: ReadableStream<Uint8Array>, mime: string)
 
   return { url: result.secure_url, kind: type.kind, size };
 }
+
+/** Hosts we'll download profile pictures / banners from (API responses only point here). */
+const REMOTE_IMAGE_HOSTS = /(^|\.)(googleusercontent\.com|ggpht\.com|ytimg\.com|cdninstagram\.com|fbcdn\.net)$/i;
+
+/**
+ * Copy a public profile image (YouTube / Instagram CDN) into our Cloudinary, so it
+ * doesn't expire. Also returns Cloudinary's predominant colours (for the accent).
+ */
+export async function saveRemoteImage(src: string, folder = `${FOLDER}/talent`) {
+  const u = new URL(src);
+  if (u.protocol !== "https:" || !REMOTE_IMAGE_HOSTS.test(u.hostname)) throw new UploadError("Image host not allowed");
+  const res = await fetch(u, { signal: AbortSignal.timeout(10000), redirect: "error" });
+  const mime = (res.headers.get("content-type") ?? "").split(";")[0].trim();
+  if (!res.ok || !mime.startsWith("image/")) throw new UploadError(`Couldn't download image (${res.status})`);
+  const buffer = Buffer.from(await res.arrayBuffer());
+  if (buffer.byteLength > 10 * 1024 * 1024) throw new UploadError("Image too large");
+
+  const result = await new Promise<{ secure_url: string; colors?: [string, number][] }>((resolve, reject) => {
+    cloudinary.uploader.upload_stream({ resource_type: "image", folder, colors: true }, (err, r) => (err ? reject(err) : resolve(r as never))).end(buffer);
+  });
+  return { url: result.secure_url, colors: result.colors ?? [] };
+}

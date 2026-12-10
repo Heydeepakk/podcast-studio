@@ -1,24 +1,24 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowRight, CheckCircle2, Rocket } from "lucide-react";
+import { TextPlugin } from "gsap/TextPlugin";
+import { ArrowDown, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { Magnetic } from "@/components/motion/magnetic";
-import { MediaImage } from "@/components/shared/media-image";
+import { ParticleBuild } from "./particle-build";
 import { introDelay } from "@/lib/intro";
 
-gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
+gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, TextPlugin);
 
 export type HeroProject = { slug: string; title: string; client: string; coverUrl: string | null; accent: string; tags: string[]; host: string };
 
 const PROMISES = ["Free scope call", "Fixed quote in 24h", "Weekly live demos"];
+const BUILDING = ["a website", "a mobile app", "an AI assistant", "an online store", "a booking system", "a SaaS dashboard"];
 
 /**
  * Software development hero. Left: the promise + CTAs. Right: an editor that
@@ -40,6 +40,16 @@ export function DevHero({ projects, eyebrow, title, lede }: { projects: HeroProj
           .from(split.lines, { yPercent: 110, duration: 1.2, stagger: 0.1 }, "-=0.5")
           .from("[data-dev-fade]", { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.08 }, "-=0.8")
           .from("[data-dev-window]", { y: 70, rotateX: 18, scale: 0.94, autoAlpha: 0, duration: 1.4, transformPerspective: 1200 }, 0.3);
+        // "building: …" types, holds, deletes, next.
+        const word = root.current?.querySelector("[data-dev-word]");
+        if (word) {
+          const loop = gsap.timeline({ repeat: -1, delay: introDelay(0) + 1.2 });
+          BUILDING.forEach((w) =>
+            loop
+              .to(word, { text: w, duration: w.length * 0.055, ease: "none" })
+              .to(word, { text: "", duration: w.length * 0.025, ease: "none" }, "+=1.6"),
+          );
+        }
         // Scroll-out: the code window zooms toward you while the copy drifts away.
         const st = { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 };
         gsap.to("[data-dev-zoom]", { scale: 1.18, rotateX: -8, yPercent: 8, ease: "none", transformPerspective: 1200, scrollTrigger: st });
@@ -53,11 +63,23 @@ export function DevHero({ projects, eyebrow, title, lede }: { projects: HeroProj
   );
 
   return (
-    <section ref={root} aria-labelledby="dev-title" className="relative isolate overflow-hidden pt-24 pb-16 sm:pt-32 sm:pb-24 lg:min-h-[100svh] lg:pt-36">
+    <section
+      ref={root}
+      aria-labelledby="dev-title"
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }}
+      className="relative isolate overflow-hidden pt-24 pb-16 sm:pt-32 sm:pb-24 lg:min-h-[100svh] lg:pt-36">
       {/* Background: glow + faint code grid */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <div className="absolute -top-1/3 left-1/2 h-[80vh] w-[120vw] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,var(--accent-soft),transparent)] opacity-80" />
         <div className="absolute inset-0 bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [background-size:44px_44px] opacity-40 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]" />
+        {/* Cursor spotlight: the grid lights up in the brand colour under the pointer */}
+        <div className="absolute inset-0 bg-[linear-gradient(var(--accent)_1px,transparent_1px),linear-gradient(90deg,var(--accent)_1px,transparent_1px)] [background-size:44px_44px] opacity-30 [mask-image:radial-gradient(260px_circle_at_var(--mx,70%)_var(--my,40%),black,transparent)] motion-reduce:hidden" />
+        <div className="absolute left-[10%] top-[20%] h-72 w-72 rounded-full bg-accent/20 blur-3xl motion-safe:animate-[orb-breathe_9s_ease-in-out_infinite]" />
+        <div className="absolute bottom-[10%] right-[8%] h-80 w-80 rounded-full bg-sky-400/15 blur-3xl motion-safe:animate-[orb-breathe_11s_ease-in-out_infinite_reverse]" />
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg to-transparent" />
       </div>
 
@@ -73,6 +95,11 @@ export function DevHero({ projects, eyebrow, title, lede }: { projects: HeroProj
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
             {eyebrow || "Software development · Taking new projects"}
+          </p>
+
+          <p data-dev-intro data-dev-fade aria-hidden className="mb-3 font-mono text-sm text-fg-muted sm:text-base">
+            <span className="text-accent">&gt;</span> building: <span data-dev-word className="font-semibold text-fg">a website</span>
+            <span className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[0.2em] animate-pulse bg-accent" />
           </p>
 
           <h1 id="dev-title" data-dev-intro data-dev-title className="max-w-2xl text-[clamp(2.3rem,5vw,4.6rem)] font-semibold leading-[0.98]">
@@ -110,158 +137,10 @@ export function DevHero({ projects, eyebrow, title, lede }: { projects: HeroProj
 
         <div data-dev-intro data-dev-window className="min-w-0">
           <div data-dev-zoom className="will-change-transform">
-            <BuildWindow projects={projects} />
+            <ParticleBuild projects={projects} />
           </div>
         </div>
       </Container>
     </section>
-  );
-}
-
-/* ---------- The animated editor → deploy → live product window ---------- */
-
-const code = (name: string, stack: string[]) => [
-  { t: "// ", c: "text-fg-muted", r: `${name}: built by our team` },
-  { t: "const ", c: "text-violet-500", r: "app = createApp({" },
-  { t: "  stack: ", c: "text-sky-500", r: `[${stack.slice(0, 3).map((s) => `"${s}"`).join(", ")}],` },
-  { t: "  design: ", c: "text-sky-500", r: '"pixel-perfect",' },
-  { t: "  speed: ", c: "text-sky-500", r: '"< 1s load",' },
-  { t: "  scale: ", c: "text-sky-500", r: '"day one",' },
-  { t: "});", c: "text-violet-500", r: "" },
-  { t: "await ", c: "text-violet-500", r: "app.launch();" },
-];
-
-type Phase = "typing" | "deploying" | "live";
-
-function BuildWindow({ projects }: { projects: HeroProject[] }) {
-  const reduce = useReducedMotion();
-  const [i, setI] = useState(0);
-  const [step, setPhase] = useState<Phase>("typing");
-  const phase: Phase = reduce ? "live" : step;
-  const [shown, setShown] = useState(0);
-  const p = projects[i % Math.max(projects.length, 1)];
-  const lines = code(p?.client ?? "Your product", p?.tags.length ? p.tags : ["Next.js", "Node.js", "PostgreSQL"]);
-
-  useEffect(() => {
-    if (reduce) return;
-    let t: ReturnType<typeof setTimeout>;
-    if (phase === "typing") {
-      t = shown < lines.length ? setTimeout(() => setShown((n) => n + 1), 260) : setTimeout(() => setPhase("deploying"), 300);
-    } else if (phase === "deploying") {
-      t = setTimeout(() => setPhase(projects.length ? "live" : "typing"), 1500);
-    } else {
-      t = setTimeout(() => {
-        setI((n) => n + 1);
-        setShown(0);
-        setPhase("typing");
-      }, 4200);
-    }
-    return () => clearTimeout(t);
-  }, [phase, shown, lines.length, projects.length, reduce]);
-
-
-  return (
-    <div className="relative mx-auto w-full max-w-xl [perspective:1400px]">
-      <div aria-hidden className="absolute -inset-6 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,var(--accent-soft),transparent)] blur-2xl" />
-      <div className="overflow-hidden rounded-2xl border border-border bg-bg-elevated shadow-2xl shadow-black/10 sm:rounded-3xl">
-        {/* Title bar */}
-        <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-          <span className="ml-3 min-w-0 flex-1 truncate rounded-md bg-bg px-3 py-1 font-mono text-[11px] text-fg-muted">
-            {phase === "live" && p ? p.host : "~/projects/app.ts"}
-          </span>
-        </div>
-
-        <div className="relative aspect-[16/10]">
-          <AnimatePresence mode="wait" initial={false}>
-            {phase !== "live" || !p ? (
-              <motion.div
-                key={`code-${i}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                className="absolute inset-0 flex flex-col p-4 font-mono text-[11px] leading-[1.9] sm:p-6 sm:text-[13px]"
-                aria-hidden
-              >
-                {lines.map((l, n) => (
-                  <div key={n} className={n < (reduce ? lines.length : shown) ? "truncate" : "invisible"}>
-                    <span className="mr-3 inline-block w-4 text-right text-fg-muted/50 sm:mr-4">{n + 1}</span>
-                    <span className={l.c}>{l.t}</span>
-                    <span>{l.r}</span>
-                    {n === shown - 1 && phase === "typing" && <span className="ml-0.5 inline-block h-3.5 w-[2px] translate-y-0.5 animate-pulse bg-accent" />}
-                  </div>
-                ))}
-                <AnimatePresence>
-                  {phase === "deploying" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="mt-auto flex items-center gap-2 rounded-xl border border-border bg-bg px-3 py-2.5 text-[11px] sm:text-xs"
-                    >
-                      <Rocket className="h-4 w-4 animate-bounce text-accent" />
-                      <span className="flex-1">Deploying to production…</span>
-                      <span className="relative h-1.5 w-20 overflow-hidden rounded-full bg-fg/10 sm:w-28">
-                        <motion.span
-                          className="absolute inset-y-0 left-0 bg-accent"
-                          initial={{ width: "0%" }}
-                          animate={{ width: "100%" }}
-                          transition={{ duration: 1.3, ease: "easeInOut" }}
-                        />
-                      </span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            ) : (
-              <motion.div
-                key={`live-${p.slug}-${i}`}
-                initial={{ opacity: 0, scale: 1.06 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute inset-0"
-              >
-                <Link href={`/development/${p.slug}`} className="group absolute inset-0 block" aria-label={`Case study: ${p.title}`}>
-                  <MediaImage src={p.coverUrl} alt={p.title} accent={p.accent} label={p.client} sizes="(min-width: 1024px) 40vw, 100vw" className="absolute inset-0" imgClassName="transition-transform duration-700 group-hover:scale-105" />
-                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                  <motion.span
-                    initial={{ y: -12, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.3 }}
-                    className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Live in production
-                  </motion.span>
-                  <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.4 }} className="absolute inset-x-4 bottom-4 text-white">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">Shipped for {p.client}</p>
-                    <p className="mt-1 line-clamp-2 text-base font-semibold leading-tight sm:text-lg">{p.title}</p>
-                  </motion.div>
-                </Link>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Floating chips */}
-      <motion.div
-        aria-hidden
-        animate={reduce ? undefined : { y: [0, -8, 0] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-4 right-4 hidden rounded-2xl border border-border bg-bg-elevated/90 px-3 py-2 text-xs font-semibold shadow-xl backdrop-blur sm:block"
-      >
-        ⚡ Fast & SEO-ready
-      </motion.div>
-      <motion.div
-        aria-hidden
-        animate={reduce ? undefined : { y: [0, 8, 0] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -bottom-4 right-3 rounded-2xl border border-border bg-bg-elevated/90 px-3 py-2 text-xs font-semibold shadow-xl backdrop-blur sm:-right-6"
-      >
-        🚀 {projects.length ? `${projects.length} products live` : "Ships weekly"}
-      </motion.div>
-    </div>
   );
 }

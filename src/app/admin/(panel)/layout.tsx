@@ -2,21 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
+import { PageSkeleton } from "@/components/admin/page-skeleton";
 import { SidebarFallback, SidebarFooter, SidebarLinks, MobileHeader } from "@/components/admin/sidebar";
 
 async function Gate({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   return <>{children}</>;
-}
-
-function PageSkeleton() {
-  return (
-    <div className="animate-pulse space-y-4" aria-label="Loading">
-      <div className="h-10 w-64 rounded-xl bg-fg/10" />
-      <div className="h-28 rounded-3xl bg-fg/5" />
-      <div className="h-28 rounded-3xl bg-fg/5" />
-    </div>
-  );
 }
 
 export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
