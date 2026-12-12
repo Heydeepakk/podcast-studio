@@ -184,7 +184,10 @@ export async function deleteItem(model: Model, id: string) {
 export async function toggleFlag(model: Model, id: string, flag: "published" | "featured", value: boolean): Promise<{ ok: boolean; message?: string }> {
   await requireAdmin();
   if (model === "talent") {
-    await db.talent.update({ where: { id }, data: { [flag]: value } });
+    await db.talent.update({
+      where: { id },
+      data: { [flag]: value, ...(flag === "published" && value ? { consent: true } : {}) },
+    });
   } else if (model === "service") {
     await db.service.update({ where: { id }, data: { [flag]: value } });
   } else if (model === "work") {
