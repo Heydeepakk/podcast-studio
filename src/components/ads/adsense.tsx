@@ -3,8 +3,9 @@
 import Script from "next/script";
 import { useEffect, useRef } from "react";
 
-/** Google AdSense publisher id, e.g. "ca-pub-1234567890123456". Ads are off when unset. */
-export const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "";
+import { ADSENSE_CLIENT } from "@/config/site";
+
+export { ADSENSE_CLIENT };
 
 /** Loads the AdSense library once (site layout). Renders nothing when AdSense isn't configured. */
 export function AdsenseScript() {

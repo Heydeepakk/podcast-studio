@@ -2,13 +2,28 @@
  * Static site config. Business details (name, contacts, socials) live in the
  * database and are edited in /admin/settings; see lib/settings.ts.
  */
+/**
+ * The public address Google sees (canonical links, sitemap, robots, emails).
+ * A localhost value is ignored in production builds: shipping it made every page
+ * tell Google its "real" URL was http://localhost:3000, which blocks indexing.
+ */
+function siteUrl() {
+  const env = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+  const isLocal = !!env && /localhost|127\.0\.0\.1|0\.0\.0\.0/.test(env);
+  if (env && !(isLocal && process.env.NODE_ENV === "production")) return env;
+  return "https://www.webond.in";
+}
+
+/** Google AdSense publisher id (public, shown in every page's source anyway). */
+export const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() || "ca-pub-1161978357644631";
+
 export const siteConfig = {
   // Name, tagline, city, phone, WhatsApp, email, address and socials are edited in /admin/settings.
   name: "Webond",
   domain: "webond.in",
   description:
     "We provide podcast hosts (celebrities, creators and experts) for your show. We also build web and mobile software, and edit your episodes, reels and videos.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://webond.in",
+  url: siteUrl(),
   locale: "en_IN",
 } as const;
 

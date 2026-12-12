@@ -107,6 +107,7 @@ export default async function BlogPage() {
                 <BlogIndex posts={rest} />
               </div>
             )}
+            {rest.length > 3 && <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_DISPLAY} className="mt-16" />}
           </>
         )}
       </Container>
