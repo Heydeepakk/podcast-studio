@@ -75,16 +75,33 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { name, email, phone, city, instagram, youtube, linkedin, x, facebook } = await getSettings();
 
+  // WebSite + Organization: tells Google the site name ("Webond") to show in results
+  // and ties the brand to its logo and social profiles.
+  const home = `${siteConfig.url}/`;
   const orgSchema = {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name,
-    url: siteConfig.url,
-    logo: `${siteConfig.url}/opengraph-image`,
-    ...(email && { email }),
-    ...(phone && { telephone: phone }),
-    ...(city && { address: { "@type": "PostalAddress", addressLocality: city, addressCountry: "IN" } }),
-    sameAs: [instagram, youtube, linkedin, x, facebook].filter(Boolean),
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${home}#website`,
+        name,
+        alternateName: [siteConfig.domain, `www.${siteConfig.domain}`],
+        url: home,
+        inLanguage: "en-IN",
+        publisher: { "@id": `${home}#organization` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${home}#organization`,
+        name,
+        url: home,
+        logo: `${siteConfig.url}/opengraph-image`,
+        ...(email && { email }),
+        ...(phone && { telephone: phone }),
+        ...(city && { address: { "@type": "PostalAddress", addressLocality: city, addressCountry: "IN" } }),
+        sameAs: [instagram, youtube, linkedin, x, facebook].filter(Boolean),
+      },
+    ],
   };
 
   return (
