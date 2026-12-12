@@ -3,7 +3,7 @@ import { Bricolage_Grotesque, Inter } from "next/font/google";
 import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
-import { siteConfig } from "@/config/site";
+import { ADSENSE_CLIENT, siteConfig } from "@/config/site";
 import { getSettings } from "@/lib/settings";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 
@@ -61,7 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ...(process.env.NEXT_PUBLIC_BING_VERIFICATION && { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } }),
     },
     // Lets AdSense verify the site on every page, even though ads only load on the blog.
-    ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT && { other: { "google-adsense-account": process.env.NEXT_PUBLIC_ADSENSE_CLIENT } }),
+    other: { "google-adsense-account": ADSENSE_CLIENT },
   };
 }
 

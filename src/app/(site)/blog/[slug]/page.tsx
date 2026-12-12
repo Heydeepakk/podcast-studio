@@ -77,7 +77,7 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
   // In-article ads between sections (up to 3 on long reads), only when ads are on.
   const articleSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE;
   const sidebarSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR || process.env.NEXT_PUBLIC_ADSENSE_SLOT_DISPLAY;
-  const chunks = articleSlot && process.env.NEXT_PUBLIC_ADSENSE_CLIENT ? splitForAds(p.content) : [p.content];
+  const chunks = articleSlot ? splitForAds(p.content) : [p.content];
   const cta = ctaFor(`${p.category} ${p.tags}`);
 
   const faqs = extractFaqs(p.content);
@@ -159,6 +159,10 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
             </Reveal>
           </Container>
         </header>
+
+        <Container className="max-w-4xl">
+          <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP || process.env.NEXT_PUBLIC_ADSENSE_SLOT_DISPLAY} className="mb-10" />
+        </Container>
 
         {p.coverUrl && (
           <Reveal y={40}>
