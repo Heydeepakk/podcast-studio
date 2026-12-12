@@ -14,6 +14,9 @@ function siteUrl() {
   return "https://www.webond.in";
 }
 
+/** Google Tag Manager container (public id). Set up GA4 and other tags inside GTM. */
+export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "GTM-MB4W8ZXC";
+
 /** Google AdSense publisher id (public, shown in every page's source anyway). */
 export const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() || "ca-pub-1161978357644631";
 
