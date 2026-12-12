@@ -7,12 +7,14 @@ import { WhatsappButton } from "@/components/layout/whatsapp-button";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { SettingsProvider } from "@/components/providers/settings-provider";
 import { getSettings } from "@/lib/settings";
+import { AdsenseScript } from "@/components/ads/adsense";
 
 /** Public website chrome (the admin panel has its own layout). */
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const settings = await getSettings();
   return (
     <SettingsProvider value={settings}>
+      <AdsenseScript />
       <a
         href="#main"
         className="sr-only z-[200] rounded-full bg-accent px-4 py-2 text-accent-fg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

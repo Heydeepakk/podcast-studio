@@ -1,24 +1,18 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect, useRef } from "react";
 
 import { ADSENSE_CLIENT } from "@/config/site";
 
 export { ADSENSE_CLIENT };
 
-/** Loads the AdSense library once (site layout). Renders nothing when AdSense isn't configured. */
+/**
+ * The exact AdSense snippet Google asks for. React hoists async scripts into <head>,
+ * which is where AdSense's site verification looks for it. Used on every public page.
+ */
 export function AdsenseScript() {
   if (!ADSENSE_CLIENT) return null;
-  return (
-    <Script
-      id="adsense"
-      async
-      strategy="afterInteractive"
-      crossOrigin="anonymous"
-      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-    />
-  );
+  return <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />;
 }
 
 /**

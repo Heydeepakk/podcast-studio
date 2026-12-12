@@ -1,14 +1,7 @@
-import { AdsenseScript } from "@/components/ads/adsense";
-
 /**
- * Ads live on the blog only: service pages stay clean and fast for clients,
- * while article traffic earns. (Auto ads, if switched on in AdSense, also stay here.)
+ * Blog section. The AdSense script loads site-wide (in <head>, for verification);
+ * the ad units themselves are placed only in blog pages.
  */
 export default function BlogLayout({ children }: LayoutProps<"/blog">) {
-  return (
-    <>
-      {children}
-      <AdsenseScript />
-    </>
-  );
+  return children;
 }
