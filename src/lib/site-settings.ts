@@ -35,10 +35,10 @@ export type SiteSettings = {
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  name: "Bondiva",
+  name: "Webond",
   tagline: "",
   city: "",
-  email: "",
+  email: "assist@webond.in",
   phone: "",
   whatsapp: "",
   address: "",

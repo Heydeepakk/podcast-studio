@@ -176,6 +176,59 @@ export const enquirySchema = z.object({
 
 export const enquiryStatuses = ["new", "contacted", "won", "lost"] as const;
 
+/** "Request a creator" form (creator isn't on the roster yet). */
+export const creatorRequestSchema = z.object({
+  creatorName: z.string().trim().min(2, "Who should we reach? Enter their name or handle").max(120),
+  links: z
+    .string()
+    .trim()
+    .max(1000)
+    .optional()
+    .transform((v) => (v ? v : null)),
+  purpose: z.enum(["podcast-guest", "podcast-host", "brand", "event", "other"], { message: "Pick what you need them for" }),
+  budget: z
+    .string()
+    .trim()
+    .max(60)
+    .optional()
+    .transform((v) => (v ? v : null)),
+  timeline: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .transform((v) => (v ? v : null)),
+  details: z
+    .string()
+    .trim()
+    .max(4000)
+    .optional()
+    .transform((v) => (v ? v : null)),
+  name: z.string().trim().min(2, "Please tell us your name").max(120),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, "Enter your email")
+    .max(200)
+    .pipe(z.email("Enter a valid email address, e.g. name@company.com")),
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .optional()
+    .refine((v) => !v || /^[+\d][\d\s-]{6,}$/.test(v), "Enter a valid phone number")
+    .transform((v) => (v ? v : null)),
+  company: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .transform((v) => (v ? v : null)),
+  /** Honeypot: real users never fill this hidden field. */
+  website: z.string().max(0).optional(),
+});
+
 export type FieldErrors = Record<string, string[] | undefined>;
 // ---------- FAQ (/admin/faqs) ----------
 export const faqPages = ["home", "talent", "services", "editing", "blog", "contact"] as const;

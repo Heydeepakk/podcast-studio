@@ -13,8 +13,8 @@ import {
   safeNext,
   verifyPassword,
 } from "@/lib/client-auth";
-import { getNotifyEmails, getSettings } from "@/lib/settings";
-import { mailConfigured, parseEmails, sendBookingClientEmail, sendBookingTeamEmail } from "@/lib/mail";
+import { mailConfigured, sendBookingClientEmail, sendBookingTeamEmail } from "@/lib/mail";
+import { brandForMail, teamInbox } from "@/lib/team-inbox";
 import { bookingSchema, fieldErrors, registerSchema, signInSchema, todayIST, type FormState } from "@/lib/validation";
 import { findClash } from "@/lib/bookings";
 import { fmtTimeRange, nowMinutesIST, toMinutes } from "@/lib/booking-slots";
@@ -106,14 +106,10 @@ export async function createBooking(_prev: FormState, formData: FormData): Promi
 
   // Emails: the team (admin list) + a confirmation to the client. Failures never block the booking.
   if (mailConfigured()) {
-    const [{ name: brand, email: teamEmail }, notify] = await Promise.all([getSettings(), getNotifyEmails()]);
-    const to = parseEmails(notify);
-    const results = await Promise.allSettled([
-      to.length ? sendBookingTeamEmail(booking, client, to, brand) : Promise.resolve(),
-      sendBookingClientEmail(booking, client, brand, teamEmail || to[0]),
-    ]);
+    const [brand, to] = await Promise.all([brandForMail(), teamInbox("talent")]);
+    const results = await Promise.allSettled([sendBookingTeamEmail(booking, client, to, brand), sendBookingClientEmail(booking, client, brand)]);
     results.forEach((r) => r.status === "rejected" && console.error("Booking email failed:", r.reason));
-    if (results[0].status === "fulfilled" && to.length) {
+    if (results[0].status === "fulfilled") {
       await db.booking.update({ where: { id: booking.id }, data: { notifiedAt: new Date() } }).catch(() => {});
     }
   }
@@ -129,13 +125,8 @@ export async function cancelBooking(id: string) {
   const updated = await db.booking.update({ where: { id }, data: { status: "cancelled" } });
 
   if (mailConfigured()) {
-    const [{ name: brand }, notify] = await Promise.all([getSettings(), getNotifyEmails()]);
-    const to = parseEmails(notify);
-    if (to.length) {
-      await sendBookingTeamEmail(updated, client, to, brand, "cancelled").catch((e) =>
-        console.error("Cancel email failed:", e),
-      );
-    }
+    const [brand, to] = await Promise.all([brandForMail(), teamInbox("talent")]);
+    await sendBookingTeamEmail(updated, client, to, brand, "cancelled").catch((e) => console.error("Cancel email failed:", e));
   }
   redirect("/account");
 }

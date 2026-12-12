@@ -138,3 +138,58 @@ export function analyzeSeo(p: {
   const score = checks.length ? Math.round((checks.reduce((n, c) => n + weight[c.status], 0) / checks.length) * 100) : 0;
   return { score, checks };
 }
+
+/**
+ * Split an article into chunks so ads can sit between them: the first ad after
+ * `first` blocks, then one every `every` blocks, at most `max` ads, never inside
+ * a code fence and never right before a heading's own paragraph is cut off.
+ */
+export function splitForAds(md: string, { first = 4, every = 9, max = 3, minBlocks = 8 } = {}): string[] {
+  // Blocks separated by blank lines, keeping fenced code intact.
+  const blocks: string[] = [];
+  let buf: string[] = [];
+  let inCode = false;
+  for (const line of md.split("\n")) {
+    if (line.trim().startsWith("```")) inCode = !inCode;
+    if (!inCode && line.trim() === "") {
+      if (buf.length) blocks.push(buf.join("\n"));
+      buf = [];
+    } else buf.push(line);
+  }
+  if (buf.length) blocks.push(buf.join("\n"));
+  if (blocks.length < minBlocks) return [md];
+
+  const chunks: string[] = [];
+  let start = 0;
+  let cut = first;
+  while (chunks.length < max && cut < blocks.length - 2) {
+    // Don't leave a heading dangling at the end of a chunk.
+    while (cut > start + 1 && /^#{1,6}\s/.test(blocks[cut - 1])) cut--;
+    chunks.push(blocks.slice(start, cut).join("\n\n"));
+    start = cut;
+    cut = start + every;
+  }
+  chunks.push(blocks.slice(start).join("\n\n"));
+  return chunks;
+}
+
+/**
+ * Questions under an "## FAQ" (or "Frequently asked questions") heading, written as
+ * "### Question" + answer paragraphs. Used for FAQPage structured data.
+ */
+export function extractFaqs(md: string): { q: string; a: string }[] {
+  const start = md.search(/^##\s+(FAQ|FAQs|Frequently asked questions)\b.*$/im);
+  if (start < 0) return [];
+  const section = md.slice(start).split("\n").slice(1).join("\n");
+  const end = section.search(/^##\s/m);
+  const body = end >= 0 ? section.slice(0, end) : section;
+  return body
+    .split(/^###\s+/m)
+    .slice(1)
+    .map((chunk) => {
+      const [q, ...rest] = chunk.split("\n");
+      return { q: q.trim(), a: stripMarkdown(rest.join("\n")).slice(0, 1000) };
+    })
+    .filter((f) => f.q && f.a)
+    .slice(0, 10);
+}

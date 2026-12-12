@@ -16,9 +16,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const statics: MetadataRoute.Sitemap = [
     { url: url("/"),        lastModified: now, changeFrequency: "weekly",  priority: 1.0 },
     { url: url("/talent"),  lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
+    { url: url("/request-creator"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: url("/development"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: url("/editing"), lastModified: now, changeFrequency: "weekly",  priority: 0.8 },
     { url: url("/blog"),    lastModified: posts[0]?.updatedAt ?? now, changeFrequency: "daily", priority: 0.8 },
+    { url: url("/about"),   lastModified: now, changeFrequency: "yearly",  priority: 0.6 },
+    { url: url("/privacy"), lastModified: now, changeFrequency: "yearly",  priority: 0.3 },
+    { url: url("/terms"),   lastModified: now, changeFrequency: "yearly",  priority: 0.3 },
     { url: url("/contact"), lastModified: now, changeFrequency: "yearly",  priority: 0.7 },
   ];
 

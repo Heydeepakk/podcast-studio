@@ -226,11 +226,19 @@ export function TalentRoster({ talent }: { talent: RosterTalent[] }) {
         >
           <p className="text-lg font-medium">No one matches that yet.</p>
           <p className="mt-2 text-fg-muted">
-            Tell us who you&apos;re looking for. We work with far more talent than we list publicly.
+            Tell us who you&apos;re looking for and our PR team will reach out to them for you.
           </p>
-          <button type="button" onClick={reset} className="mt-5 text-sm font-semibold text-accent hover:underline">
-            Show everyone
-          </button>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href={`/request-creator${query.trim() ? `?name=${encodeURIComponent(query.trim())}` : ""}`}
+              className="inline-flex h-11 items-center rounded-full bg-accent px-6 text-sm font-semibold text-white shadow-lg shadow-accent/25 transition-transform hover:scale-[1.03] active:scale-95"
+            >
+              {query.trim() ? `Request “${query.trim().slice(0, 40)}”` : "Request a creator"}
+            </Link>
+            <button type="button" onClick={reset} className="text-sm font-semibold text-accent hover:underline">
+              Show everyone
+            </button>
+          </div>
         </motion.div>
       )}
 

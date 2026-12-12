@@ -7,7 +7,6 @@ import { WhatsappButton } from "@/components/layout/whatsapp-button";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { SettingsProvider } from "@/components/providers/settings-provider";
 import { getSettings } from "@/lib/settings";
-import { AdsenseScript } from "@/components/ads/adsense";
 
 /** Public website chrome (the admin panel has its own layout). */
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
@@ -30,7 +29,6 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <Footer />
       <BackToTop />
       <WhatsappButton />
-      <AdsenseScript />
     </SettingsProvider>
   );
 }

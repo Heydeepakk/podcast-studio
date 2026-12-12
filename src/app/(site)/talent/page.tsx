@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Clock, Layers, Sparkles, Users } from "lucide-react";
+import { Clock, Layers, Sparkles, UserRoundSearch, Users } from "lucide-react";
 import { getPublishedTalent } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
 import { CinematicHero } from "@/components/shared/cinematic-hero";
@@ -84,8 +84,8 @@ export default async function TalentPage() {
         <ButtonLink href="#roster" size="lg">
           Browse the roster
         </ButtonLink>
-        <ButtonLink href="/contact" size="lg" variant="secondary">
-          Not sure who fits? Ask us
+        <ButtonLink href="/request-creator" size="lg" variant="secondary">
+          Can&apos;t find someone? Request them
         </ButtonLink>
       </CinematicHero>
 
@@ -102,6 +102,28 @@ export default async function TalentPage() {
           />
           <div className="mt-10">
             <TalentRoster talent={roster} />
+          </div>
+        </Container>
+      </section>
+
+      <section aria-labelledby="request-cta" className="pb-24 sm:pb-32">
+        <Container>
+          <div className="relative overflow-hidden rounded-[2rem] bg-fg px-6 py-14 text-bg sm:px-14 sm:py-16">
+            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/40 blur-[100px]" />
+            <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Not on the list?</p>
+                <h2 id="request-cta" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+                  Tell us who you want. Our PR team will reach out.
+                </h2>
+                <p className="mt-4 opacity-70">
+                  A podcast guest, a host, an influencer for your brand: name anyone and we&apos;ll contact them for you, then email you their answer.
+                </p>
+              </div>
+              <ButtonLink href="/request-creator" size="lg" className="shrink-0">
+                <UserRoundSearch className="h-4 w-4" aria-hidden /> Request a creator
+              </ButtonLink>
+            </div>
           </div>
         </Container>
       </section>

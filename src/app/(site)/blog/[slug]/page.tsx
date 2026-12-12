@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Clock } from "lucide-react";
 import { getPostBySlug, getPublishedPosts, slugParams } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
-import { extractToc, splitTags, wordCount } from "@/lib/blog";
+import { extractFaqs, extractToc, splitForAds, splitTags, wordCount } from "@/lib/blog";
 import { siteConfig } from "@/config/site";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
@@ -74,12 +74,13 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
     .slice(0, 3)
     .map(({ o }) => ({ ...o, publishedAt: o.publishedAt?.toISOString() ?? null }));
 
-  // Split the body after the 3rd paragraph block for an in-article ad (only if ads are on).
+  // In-article ads between sections (up to 3 on long reads), only when ads are on.
   const articleSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE;
-  const blocks = p.content.split(/\n{2,}/);
-  const cut = articleSlot && blocks.length > 8 ? 4 : 0;
-  const [head, tail] = cut ? [blocks.slice(0, cut).join("\n\n"), blocks.slice(cut).join("\n\n")] : [p.content, ""];
+  const sidebarSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR || process.env.NEXT_PUBLIC_ADSENSE_SLOT_DISPLAY;
+  const chunks = articleSlot && process.env.NEXT_PUBLIC_ADSENSE_CLIENT ? splitForAds(p.content) : [p.content];
+  const cta = ctaFor(`${p.category} ${p.tags}`);
 
+  const faqs = extractFaqs(p.content);
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -107,11 +108,14 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
         { "@type": "ListItem", position: 3, name: p.title, item: url },
       ],
     },
+    ...(faqs.length
+      ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }]
+      : []),
   ];
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ReadingProgress />
 
       <article>
@@ -168,13 +172,12 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
 
         <Container className="grid max-w-6xl gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16">
           <div className="min-w-0 max-w-3xl">
-            <Markdown>{head}</Markdown>
-            {tail && (
-              <>
-                <AdSlot slot={articleSlot} format="fluid" className="my-10" />
-                <Markdown className="mt-[1.25em]">{tail}</Markdown>
-              </>
-            )}
+            {chunks.map((chunk, i) => (
+              <div key={i}>
+                {i > 0 && <AdSlot slot={articleSlot} format="fluid" className="my-10" />}
+                <Markdown className={i > 0 ? "mt-[1.25em]" : undefined}>{chunk}</Markdown>
+              </div>
+            ))}
 
             {tags.length > 0 && (
               <ul aria-label="Tags" className="mt-12 flex flex-wrap gap-2">
@@ -195,12 +198,13 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
 
             <div className="relative mt-12 overflow-hidden rounded-[var(--radius-card)] bg-black p-8 text-white sm:p-10">
               <div aria-hidden className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent/40 blur-[90px]" />
-              <p className="relative text-xs font-semibold uppercase tracking-[0.2em] text-accent">Work with us</p>
-              <p className="relative mt-3 max-w-lg font-display text-3xl font-semibold leading-tight">Put a famous face on your next campaign.</p>
+              <p className="relative text-xs font-semibold uppercase tracking-[0.2em] text-accent">{cta.eyebrow}</p>
+              <p className="relative mt-3 max-w-lg font-display text-3xl font-semibold leading-tight">{cta.title}</p>
+              <p className="relative mt-3 max-w-lg text-white/70">{cta.body}</p>
               <div className="relative mt-6 flex flex-wrap gap-3">
-                <ButtonLink href="/talent">Browse the roster</ButtonLink>
-                <ButtonLink href="/contact" variant="secondary" className="border-white/25 bg-white/10 text-white">
-                  Talk to us
+                <ButtonLink href={cta.primary.href}>{cta.primary.label}</ButtonLink>
+                <ButtonLink href={cta.secondary.href} variant="secondary" className="border-white/25 bg-white/10 text-white">
+                  {cta.secondary.label}
                 </ButtonLink>
               </div>
             </div>
@@ -213,6 +217,7 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-fg-muted">Share</p>
                 <ShareButtons url={url} title={p.title} className="mt-4" />
               </div>
+              <AdSlot slot={sidebarSlot} />
             </div>
           </aside>
         </Container>
@@ -236,4 +241,32 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
       )}
     </>
   );
+}
+
+/** End-of-article pitch that matches what the reader just read. */
+function ctaFor(topic: string) {
+  const t = topic.toLowerCase();
+  if (/software|app|web|develop|saas|ai\b/.test(t))
+    return {
+      eyebrow: "Build it with us",
+      title: "Got an app or website idea?",
+      body: "Get a free estimate and a clear plan within 24 hours. Fixed scope, no surprises.",
+      primary: { href: "/development", label: "See what we build" },
+      secondary: { href: "/contact", label: "Get a free estimate" },
+    };
+  if (/edit|reel|shorts|video|youtube/.test(t))
+    return {
+      eyebrow: "Let us edit it",
+      title: "Send us your footage. Get scroll-stopping edits back.",
+      body: "Podcast episodes, reels, Shorts and YouTube videos, edited for retention.",
+      primary: { href: "/editing", label: "Watch our showreel" },
+      secondary: { href: "/contact", label: "Send your footage" },
+    };
+  return {
+    eyebrow: "Work with us",
+    title: "Want a creator on your podcast or campaign?",
+    body: "Book from our roster, or name anyone you want and our PR team will reach out for you.",
+    primary: { href: "/talent", label: "Browse the roster" },
+    secondary: { href: "/request-creator", label: "Request a creator" },
+  };
 }

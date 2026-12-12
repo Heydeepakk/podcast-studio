@@ -44,13 +44,13 @@ export function SettingsForm({
       <Section title="Contact" description="Empty fields are hidden on the website. The WhatsApp button only appears once a number is set.">
         <TextField name="phone" label="Phone" defaultValue={s.phone} type="tel" placeholder="+91 98765 43210" />
         <TextField name="whatsapp" label="WhatsApp number" defaultValue={s.whatsapp} inputMode="numeric" placeholder="919876543210" hint="Country code + number, digits only." />
-        <TextField name="email" label="Email" defaultValue={s.email} type="email" placeholder="hello@bondiva.com" />
+        <TextField name="email" label="Email" defaultValue={s.email} type="email" placeholder="assist@webond.in" />
         <TextAreaField name="address" label="Office address" defaultValue={s.address} rows={2} />
       </Section>
 
       <Section title="Social links" description="Full profile links. Only the ones you fill in show in the footer.">
-        <TextField name="instagram" label="Instagram" defaultValue={s.instagram} type="url" placeholder="https://instagram.com/bondiva" />
-        <TextField name="youtube" label="YouTube" defaultValue={s.youtube} type="url" placeholder="https://youtube.com/@bondiva" />
+        <TextField name="instagram" label="Instagram" defaultValue={s.instagram} type="url" placeholder="https://instagram.com/webond" />
+        <TextField name="youtube" label="YouTube" defaultValue={s.youtube} type="url" placeholder="https://youtube.com/@webond" />
         <TextField name="linkedin" label="LinkedIn" defaultValue={s.linkedin} type="url" />
         <TextField name="x" label="X (Twitter)" defaultValue={s.x} type="url" />
         <TextField name="facebook" label="Facebook" defaultValue={s.facebook} type="url" />

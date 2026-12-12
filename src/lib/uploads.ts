@@ -7,7 +7,7 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_SECRET_KEY,
 });
 
-const FOLDER = "Bondiva";
+const FOLDER = "Webond";
 
 export const FILE_TYPES: Record<string, { ext: string; kind: "image" | "video"; max: number }> = {
   "image/jpeg":    { ext: "jpg",  kind: "image", max: 10  * 1024 * 1024 },

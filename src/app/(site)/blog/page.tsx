@@ -12,9 +12,9 @@ import { AdSlot } from "@/components/ads/adsense";
 import { FaqSection } from "@/components/home/faq-section";
 
 export const metadata: Metadata = {
-  title: "Blog: Influencer Marketing, Celebrity Promotions & Video Tips",
+  title: "Blog: Podcasting, Influencer Marketing, Video Editing & App Development",
   description:
-    "Practical guides on influencer and celebrity marketing, creator rates, short-form video editing and growing a brand on Instagram, YouTube and beyond.",
+    "Practical, no-fluff guides on booking podcast guests and influencers, creator rates, editing reels and Shorts that go viral, and what it really costs to build an app.",
   alternates: {
     canonical: "/blog",
     languages: { en: "/blog", "x-default": "/blog" },

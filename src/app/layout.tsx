@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import Script from "next/script";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { getSettings } from "@/lib/settings";
@@ -15,22 +16,25 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteConfig.url),
     title: {
-      default: `${name} | Celebrity Brand Promotions, Video Editing & Software`,
+      default: `${name} | Podcast Hosts & Creators, Video Editing & App Development`,
       template: `%s | ${name}`,
     },
     description,
     applicationName: name,
     keywords: [
+      "podcast host booking",
+      "celebrity podcast guests",
+      "book influencers for podcast",
+      "hire influencers India",
+      "influencer marketing agency India",
       "celebrity brand promotions",
-      "influencer marketing India",
-      "book celebrities for events",
-      "video editing services",
-      "reels editing",
-      "YouTube video editing",
-      "custom web app development",
-      "mobile app development India",
-      "talent management agency",
+      "podcast video editing",
+      "reels and YouTube Shorts editing",
+      "YouTube video editing services",
+      "web and mobile app development India",
+      "custom software development",
       name,
+      siteConfig.domain,
     ],
     authors: [{ name }],
     creator: name,
@@ -40,13 +44,13 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: siteConfig.locale,
       siteName: name,
       url: "/",
-      title: `${name} | Celebrity Brand Promotions, Video Editing & Software`,
+      title: `${name} | Podcast Hosts & Creators, Video Editing & App Development`,
       description,
       images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: name }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${name} | Celebrity Brand Promotions, Video Editing & Software`,
+      title: `${name} | Podcast Hosts & Creators, Video Editing & App Development`,
       description,
       images: ["/opengraph-image"],
     },
@@ -54,7 +58,10 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
     verification: {
       google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || undefined,
+      ...(process.env.NEXT_PUBLIC_BING_VERIFICATION && { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } }),
     },
+    // Lets AdSense verify the site on every page, even though ads only load on the blog.
+    ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT && { other: { "google-adsense-account": process.env.NEXT_PUBLIC_ADSENSE_CLIENT } }),
   };
 }
 
@@ -96,6 +103,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
+      {process.env.NEXT_PUBLIC_GA4_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA4_ID} />}
     </html>
   );
 }

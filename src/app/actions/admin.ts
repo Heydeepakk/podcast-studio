@@ -7,10 +7,11 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { TAGS } from "@/lib/data";
-import { SETTINGS_TAG, getNotifyEmails, getSettings } from "@/lib/settings";
-import { explainMailError, mailConfigured, parseEmails, sendBookingClientEmail, sendTestEmail } from "@/lib/mail";
+import { SETTINGS_TAG, getSettings } from "@/lib/settings";
+import { explainMailError, mailBrand, mailConfigured, parseEmails, sendBookingClientEmail, sendCreatorRequestClientEmail, sendTestEmail } from "@/lib/mail";
 import { slugify } from "@/lib/list";
 import { readingMinutes } from "@/lib/blog";
+import { CREATOR_STATUSES } from "@/config/creator-requests";
 import { syncAllTalentStats, syncTalentStats } from "@/lib/social-stats";
 import {
   bookingStatuses,
@@ -237,8 +238,7 @@ export async function updateBooking(id: string, _prev: FormState, formData: Form
   if (!notify) return { ok: true, message: "Saved." };
   if (!mailConfigured()) return { ok: true, message: "Saved, but email isn't set up (SMTP_USER / SMTP_PASS), so the client wasn't emailed." };
   try {
-    const [{ name: brand, email }, list] = await Promise.all([getSettings(), getNotifyEmails()]);
-    await sendBookingClientEmail(booking, booking.client, brand, email || parseEmails(list)[0]);
+    await sendBookingClientEmail(booking, booking.client, mailBrand(await getSettings()));
     return { ok: true, message: `Saved and emailed ${booking.client.email}.` };
   } catch (e) {
     return { ok: false, message: `Saved, but the email failed: ${explainMailError(e)}` };
@@ -255,6 +255,34 @@ export async function deleteEnquiry(id: string) {
   await requireAdmin();
   await db.enquiry.delete({ where: { id } });
   redirect("/admin/enquiries");
+}
+
+/* ---------- Creator requests ---------- */
+
+/** Update a "request a creator" lead; optionally email the visitor about it. */
+export async function updateCreatorRequest(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const status = String(formData.get("status") ?? "");
+  const adminNote = String(formData.get("adminNote") ?? "").trim().slice(0, 2000) || null;
+  const notify = formData.get("notify") === "on";
+  if (!(CREATOR_STATUSES as readonly string[]).includes(status)) return { ok: false, message: "Pick a valid status." };
+
+  const request = await db.creatorRequest.update({ where: { id }, data: { status, adminNote } }).catch(() => null);
+  if (!request) return { ok: false, message: "This request no longer exists." };
+  if (!notify) return { ok: true, message: "Saved." };
+  if (!mailConfigured()) return { ok: true, message: "Saved, but email isn't set up (SMTP_USER / SMTP_PASS), so the client wasn't emailed." };
+  try {
+    await sendCreatorRequestClientEmail(request, mailBrand(await getSettings()));
+    return { ok: true, message: `Saved and emailed ${request.email}.` };
+  } catch (e) {
+    return { ok: false, message: `Saved, but the email failed: ${explainMailError(e)}` };
+  }
+}
+
+export async function deleteCreatorRequest(id: string) {
+  await requireAdmin();
+  await db.creatorRequest.delete({ where: { id } }).catch(() => null);
+  redirect("/admin/requests");
 }
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -332,8 +360,7 @@ export async function sendTestEmailAction(recipients: string): Promise<{ ok: boo
   const to = parseEmails(recipients);
   if (!to.length) return { ok: false, message: "Add at least one valid email address first." };
   try {
-    const { name } = await getSettings();
-    await sendTestEmail(to, name);
+    await sendTestEmail(to, mailBrand(await getSettings()));
     return { ok: true, message: `Test email sent to ${to.join(", ")}. Check the inbox (and spam folder).` };
   } catch (err) {
     console.error("Test email failed:", err);

@@ -140,6 +140,35 @@ model Enquiry {
   createdAt DateTime @default(now())
 }
 
+/// "Can't find them? Tell us who": a visitor asks us to reach a creator who isn't on the roster yet.
+model CreatorRequest {
+  id          String   @id @default(cuid())
+  /// The creator / influencer they want
+  creatorName String
+  /// Profile links they know (Instagram, YouTube, …), newline-separated
+  links       String?
+  /// podcast-guest | podcast-host | brand | event | other
+  purpose     String
+  budget      String?
+  /// Preferred date or timeline, free text
+  timeline    String?
+  details     String?
+  /// Who asked
+  name        String
+  email       String
+  phone       String?
+  company     String?
+  /// new | reaching-out | interested | booked | unavailable
+  status      String   @default("new")
+  adminNote   String?
+  notifiedAt  DateTime?
+  notifyError String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
 /// Video editing portfolio item (reels, YouTube edits, ads, podcast clips, motion graphics).
 model Video {
   id          String   @id @default(cuid())
@@ -171,7 +200,7 @@ model Video {
 /// Business details shown across the website. A single row (id = 1), edited in /admin/settings.
 model Setting {
   id        Int      @id @default(1)
-  name      String   @default("Bondiva")
+  name      String   @default("Webond")
   tagline   String   @default("")
   city      String   @default("")
   email     String   @default("")

@@ -30,7 +30,7 @@ import type { Post } from "@/generated/prisma/client";
 import { AdminForm, Section, TextAreaField, TextField, ToggleField } from "./admin-form";
 import { ImageField } from "./image-field";
 
-export const blogCategories = ["Guides", "Influencer Marketing", "Celebrity Marketing", "Video Editing", "Social Media", "Software", "Case Studies", "News"];
+export const blogCategories = ["Guides", "Podcasting", "App Development", "Influencer Marketing", "Celebrity Marketing", "Video Editing", "Social Media", "Software", "Case Studies", "News"];
 
 const toLocalInput = (d: Date | null | undefined) => (d ? new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
 

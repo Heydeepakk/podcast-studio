@@ -1,4 +1,4 @@
-# Bondiva: talent, video editing & software website
+# Webond: talent, video editing & software website
 
 Website + admin panel for a business that (1) connects brands with celebrities, athletes and creators for
 promotions, events and collaborations, (2) edits videos (reels, YouTube, ads, podcast clips, motion graphics) and
@@ -7,7 +7,7 @@ promotions, events and collaborations, (2) edits videos (reels, YouTube, ads, po
 **Stack:** Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS v4 · GSAP (ScrollTrigger, SplitText,
 Flip) · Motion · React Three Fiber · Lenis · Prisma 7 · Zod
 
-> **Business details live in the admin:** *Admin → Settings* holds the name (Bondiva), city, phone, WhatsApp,
+> **Business details live in the admin:** *Admin → Settings* holds the name (Webond), city, phone, WhatsApp,
 > email, address and social links. Empty fields are hidden on the site; the WhatsApp button appears once a
 > number is set. No prices are shown anywhere unless you enter one on a service or talent profile.
 

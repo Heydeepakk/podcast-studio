@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/config/site";
 
-export const alt = "Bondiva";
+export const alt = "Webond";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -40,7 +40,7 @@ export default function OgImage() {
         />
         <div style={{ width: 64, height: 4, background: "#ff5a36", borderRadius: 2, marginBottom: 32 }} />
         <div style={{ fontSize: 80, fontWeight: 700, color: "#ffffff", lineHeight: 1, letterSpacing: "-2px" }}>
-          Bondiva
+          Webond
         </div>
         <div style={{ fontSize: 28, color: "rgba(255,255,255,0.6)", marginTop: 20, maxWidth: 800, lineHeight: 1.4 }}>
           {siteConfig.description}
